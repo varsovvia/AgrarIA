@@ -2,28 +2,11 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { api } from "../api/client";
 import { useDemoMode } from "../context/DemoModeContext";
+import UsageAreaChart from "./charts/UsageAreaChart";
 
 type Summary = {
-  by_type: {
-    page_view: number;
-    login: number;
-    logout: number;
-    upload_doc: number;
-    run_analysis: number;
-    chat_message: number;
-    doc_autofill: number;
-  };
-  last_7_days: {
-    date: string;
-    total: number;
-    page_view: number;
-    login: number;
-    logout: number;
-    upload_doc: number;
-    run_analysis: number;
-    chat_message: number;
-    doc_autofill: number;
-  }[];
+  by_type: Record<string, number>;
+  last_7_days: { date: string; total: number }[];
 };
 
 export default function MetricsBlock() {
@@ -55,120 +38,72 @@ export default function MetricsBlock() {
   if (error) {
     const isNetworkError = error === "Failed to fetch" || error.includes("fetch");
     return (
-      <div className="rounded-lg border border-stone-200 bg-white p-6 hover:shadow-md transition-shadow">
-        <h2 className="text-base font-medium text-stone-800 mb-2">Usage metrics</h2>
-        <p className="text-sm text-red-600">
+      <div className="rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm border border-[var(--border-subtle)] shadow-sm p-6">
+        <h2 className="text-base font-medium text-[var(--text-primary)] mb-2">Usage metrics</h2>
+        <p className="text-sm text-red-300">
           Metrics unavailable: {error}
         </p>
         {isNetworkError && (
-          <p className="text-xs text-stone-500 mt-2">
-            Make sure the backend is running. If it runs on port 8001, set{" "}
-            <code className="bg-stone-100 px-1">VITE_API_URL=http://localhost:8001</code> in{" "}
-            <code className="bg-stone-100 px-1">frontend/.env</code> and restart the frontend.
+          <p className="text-xs text-[var(--text-muted)] mt-2">
+            Start the backend first: <code className="bg-white/5 px-1 rounded text-[var(--text-secondary)]">cd backend; uvicorn app.main:app --reload --host 0.0.0.0 --port 8000</code>.
+            Or run <code className="bg-white/5 px-1 rounded text-[var(--text-secondary)]">.\run.ps1</code> from the repo root. Verify with <code className="bg-white/5 px-1 rounded text-[var(--text-secondary)]">curl http://localhost:8000/health</code>.
           </p>
         )}
       </div>
     );
   }
-  if (!summary) return <p className="text-sm text-stone-500">Loading metrics…</p>;
+  if (!summary) return <p className="text-sm text-[var(--text-muted)]">Loading metrics…</p>;
 
   const counts = summary.by_type;
 
   const items = [
-    { label: "Page views", value: counts.page_view },
-    { label: "Logins", value: counts.login },
-    { label: "Logouts", value: counts.logout },
-    { label: "Document uploads", value: counts.upload_doc },
+    { label: "Page views", value: counts.page_view ?? 0 },
+    { label: "Logins", value: counts.login ?? 0 },
+    { label: "Logouts", value: counts.logout ?? 0 },
+    { label: "Document uploads", value: counts.upload_doc ?? 0 },
     { label: "Doc autofills", value: counts.doc_autofill ?? 0 },
-    { label: "Drone analyses", value: counts.run_analysis },
-    { label: "Chat messages", value: counts.chat_message },
+    { label: "Drone analyses", value: counts.run_analysis ?? 0 },
+    { label: "Chat messages", value: counts.chat_message ?? 0 },
   ];
 
   const days = summary.last_7_days;
-  const maxTotal = days.reduce((m, d) => (d.total > m ? d.total : m), 0);
-  const hasActivity = maxTotal > 0;
-
-  const points = hasActivity
-    ? days.map((d, idx) => {
-        const x = (idx / Math.max(days.length - 1, 1)) * 100;
-        const y = 40 - (d.total / maxTotal) * 35;
-        return { x, y };
-      })
-    : [];
-
-  const polylinePoints = points.map((p) => `${p.x},${p.y}`).join(" ");
+  const hasActivity = days.some((d) => d.total > 0);
+  const chartData = days.map((d) => ({ date: d.date, total: d.total }));
 
   return (
     <motion.section
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25 }}
-      className="rounded-lg border border-stone-200 bg-white p-6 space-y-4 hover:shadow-md transition-shadow"
+      transition={{ duration: 0.2 }}
+      className="rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm border border-[var(--border-subtle)] shadow-sm p-6 space-y-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-150"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-base font-medium text-stone-800">Usage metrics</h2>
+        <h2 className="text-base font-medium text-[var(--text-primary)]">Usage metrics</h2>
         {demoMode && (
-          <span className="text-xs text-stone-500">(sample data for demo)</span>
+          <span className="text-xs text-[var(--text-muted)]">(sample data for demo)</span>
         )}
       </div>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
         {items.map(({ label, value }) => (
           <motion.div
             key={label}
-            className="text-center p-3 rounded bg-stone-50"
-            whileHover={{ scale: 1.02 }}
+            className="text-center p-3 rounded border border-[var(--border-subtle)] bg-white/5"
+            whileHover={{ y: -2 }}
             transition={{ type: "tween", duration: 0.15 }}
           >
-            <div className="text-2xl font-medium text-stone-800">{value}</div>
-            <div className="text-xs text-stone-600 mt-1">{label}</div>
+            <div className="text-2xl font-medium text-[var(--text-primary)]">{value}</div>
+            <div className="text-xs text-[var(--text-muted)] mt-1">{label}</div>
           </motion.div>
         ))}
       </div>
       <div className="mt-4">
-        <p className="text-xs text-stone-600 mb-2">Events in the last 7 days</p>
+        <p className="text-xs text-[var(--text-muted)] mb-2">Events in the last 7 days</p>
         {hasActivity ? (
-          <div className="border border-stone-200 rounded p-3">
-            <svg viewBox="0 0 100 40" className="w-full h-24 text-stone-700">
-              {/* X axis */}
-              <line
-                x1="0"
-                y1="40"
-                x2="100"
-                y2="40"
-                stroke="currentColor"
-                strokeWidth="0.5"
-                opacity="0.3"
-              />
-              {/* Line */}
-              <polyline
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                points={polylinePoints}
-              />
-              {/* Points */}
-              {points.map((p, idx) => (
-                <circle
-                  key={idx}
-                  cx={p.x}
-                  cy={p.y}
-                  r="1.2"
-                  fill="currentColor"
-                />
-              ))}
-            </svg>
-            <div className="flex justify-between text-[10px] text-stone-500 mt-1">
-              {days.map((d) => (
-                <span key={d.date}>
-                  {new Date(d.date).toLocaleDateString(undefined, {
-                    weekday: "short",
-                  })}
-                </span>
-              ))}
-            </div>
+          <div className="border border-[var(--border-subtle)] rounded-lg p-3">
+            <UsageAreaChart data={chartData} height={180} />
           </div>
         ) : (
-          <div className="border border-dashed border-stone-200 rounded p-3 text-xs text-stone-500">
+          <div className="border border-dashed border-[var(--border-subtle)] rounded-lg p-3 text-xs text-[var(--text-muted)]">
             No activity yet. Metrics will appear as users interact with the
             system.
           </div>

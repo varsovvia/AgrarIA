@@ -165,31 +165,31 @@ export default function DroneSection() {
     <motion.section
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.25, delay: 0.1 }}
-      className="rounded-lg border border-stone-200 bg-white p-6 hover:shadow-md transition-shadow"
+      transition={{ duration: 0.2, delay: 0.1 }}
+      className="rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm border border-[var(--border-subtle)] shadow-sm p-6 hover:shadow-md hover:-translate-y-0.5 transition-all duration-150"
     >
-      <h2 className="text-base font-medium text-stone-800 mb-4">Drone image analysis</h2>
+      <h2 className="text-base font-medium text-[var(--text-primary)] mb-4">Drone image analysis</h2>
       <div className="space-y-4">
-        <div className="rounded border border-stone-200 bg-stone-50/50 px-3 py-2">
-          <p className="text-xs font-medium text-stone-600 mb-2">Process</p>
+        <div className="rounded border border-[var(--border-subtle)] bg-white/5 px-3 py-2">
+          <p className="text-xs font-medium text-[var(--text-muted)] mb-2">Process</p>
           <ul className="space-y-1">
             {STEPS.map((step, idx) => (
-              <li key={step.id} className="flex items-center gap-2 text-sm text-stone-700">
+              <li key={step.id} className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
                 <span className="flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-xs">
                   {stepStatus[idx] === "done" && (
-                    <span className="text-green-600" aria-hidden>✓</span>
+                    <span className="text-emerald-400" aria-hidden>✓</span>
                   )}
                   {stepStatus[idx] === "active" && (
-                    <span className="inline-block w-3 h-3 border-2 border-stone-400 border-t-transparent rounded-full animate-spin" />
+                    <span className="inline-block w-3 h-3 border-2 border-[var(--text-muted)] border-t-transparent rounded-full animate-spin" />
                   )}
                   {stepStatus[idx] === "error" && (
-                    <span className="text-red-600" aria-hidden>!</span>
+                    <span className="text-red-400" aria-hidden>!</span>
                   )}
                   {stepStatus[idx] === "pending" && (
-                    <span className="text-stone-400" aria-hidden>◦</span>
+                    <span className="text-[var(--text-muted)]" aria-hidden>◦</span>
                   )}
                 </span>
-                <span className={stepStatus[idx] === "error" ? "text-red-700" : ""}>
+                <span className={stepStatus[idx] === "error" ? "text-red-300" : ""}>
                   {step.id}. {step.label}
                 </span>
               </li>
@@ -202,7 +202,7 @@ export default function DroneSection() {
               type="button"
               onClick={handleLoadDemoImages}
               disabled={loadingDemo}
-              className="rounded border border-stone-300 bg-stone-100 px-3 py-1.5 text-sm text-stone-700 hover:bg-stone-200 disabled:opacity-50"
+              className="rounded border border-[var(--border-subtle)] bg-white/5 px-3 py-1.5 text-sm text-[var(--text-secondary)] hover:bg-white/10 disabled:opacity-50 transition-colors duration-200"
             >
               {loadingDemo ? "Loading…" : "Load demo images"}
             </button>
@@ -210,38 +210,38 @@ export default function DroneSection() {
         )}
         <div className="flex flex-wrap gap-6">
           <div>
-            <label className="block text-sm text-stone-600 mb-1">Image T1</label>
+            <label className="block text-sm text-[var(--text-muted)] mb-1">Image T1</label>
             <input
               ref={t1Ref}
               type="file"
               accept="image/*"
               onChange={handleFile1}
-              className="block text-sm text-stone-600 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-stone-200"
+              className="block text-sm text-[var(--text-secondary)] file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-white/10 file:text-[var(--text-primary)]"
             />
           </div>
           <div>
-            <label className="block text-sm text-stone-600 mb-1">Image T2</label>
+            <label className="block text-sm text-[var(--text-muted)] mb-1">Image T2</label>
             <input
               ref={t2Ref}
               type="file"
               accept="image/*"
               onChange={handleFile2}
-              className="block text-sm text-stone-600 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-stone-200"
+              className="block text-sm text-[var(--text-secondary)] file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-white/10 file:text-[var(--text-primary)]"
             />
           </div>
           <button
             type="button"
             onClick={handleAnalyze}
             disabled={loading || !imageT1 || !imageT2}
-            className="self-end rounded bg-stone-800 text-white px-4 py-2 text-sm font-medium disabled:opacity-60"
+            className="self-end rounded bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white px-4 py-2 text-sm font-medium disabled:opacity-60 transition-colors duration-200"
           >
             {loading ? "Running…" : "Run analysis"}
           </button>
         </div>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-300">{error}</p>}
         {(previewT1 || previewT2) && (
-          <div className="border border-stone-200 rounded overflow-hidden max-w-2xl">
-            <div className="relative h-64 bg-stone-100">
+          <div className="border border-[var(--border-subtle)] rounded overflow-hidden max-w-2xl">
+            <div className="relative h-64 bg-white/5">
               {previewT1 && (
                 <img
                   src={previewT1}
@@ -267,96 +267,96 @@ export default function DroneSection() {
                 max={100}
                 value={sliderPos}
                 onChange={(e) => setSliderPos(Number(e.target.value))}
-                className="absolute bottom-2 left-2 right-2 h-2 accent-stone-700"
+                className="absolute bottom-2 left-2 right-2 h-2 accent-[var(--accent-primary)]"
               />
             </div>
-            <p className="text-xs text-stone-500 px-2 py-1">Before / After slider</p>
+            <p className="text-xs text-[var(--text-muted)] px-2 py-1">Before / After slider</p>
           </div>
         )}
         {resultUrl && (
           <>
-            <div className="space-y-6 border-t border-stone-200 pt-4">
-              <h3 className="text-sm font-medium text-stone-700">Results — step by step</h3>
+            <div className="space-y-6 border-t border-[var(--border-subtle)] pt-4">
+              <h3 className="text-sm font-medium text-[var(--text-primary)]">Results — step by step</h3>
 
               <div>
-                <p className="text-sm font-medium text-stone-600 mb-1">1. Road segmentation</p>
+                <p className="text-sm font-medium text-[var(--text-secondary)] mb-1">1. Road segmentation</p>
                 {(overlay1Url || overlay2Url) ? (
                   <>
-                    <p className="text-xs text-stone-500 mb-2">Detected road regions (red overlay) used to focus keypoints.</p>
+                    <p className="text-xs text-[var(--text-muted)] mb-2">Detected road regions (red overlay) used to focus keypoints.</p>
                     <div className="flex flex-wrap gap-4">
                       {overlay1Url && (
                         <div>
-                          <p className="text-xs text-stone-500 mb-1">T1</p>
-                          <img src={overlay1Url} alt="Road overlay T1" className="max-w-full max-h-64 rounded border border-stone-200 object-contain" />
+                          <p className="text-xs text-[var(--text-muted)] mb-1">T1</p>
+                          <img src={overlay1Url} alt="Road overlay T1" className="max-w-full max-h-64 rounded border border-[var(--border-subtle)] object-contain" />
                         </div>
                       )}
                       {overlay2Url && (
                         <div>
-                          <p className="text-xs text-stone-500 mb-1">T2</p>
-                          <img src={overlay2Url} alt="Road overlay T2" className="max-w-full max-h-64 rounded border border-stone-200 object-contain" />
+                          <p className="text-xs text-[var(--text-muted)] mb-1">T2</p>
+                          <img src={overlay2Url} alt="Road overlay T2" className="max-w-full max-h-64 rounded border border-[var(--border-subtle)] object-contain" />
                         </div>
                       )}
                     </div>
                     {(roadMask1Url || roadMask2Url) && (
                       <div className="mt-2 flex flex-wrap gap-4">
-                        {roadMask1Url && <img src={roadMask1Url} alt="Road mask T1" className="max-w-full max-h-48 rounded border border-stone-200 object-contain" />}
-                        {roadMask2Url && <img src={roadMask2Url} alt="Road mask T2" className="max-w-full max-h-48 rounded border border-stone-200 object-contain" />}
+                        {roadMask1Url && <img src={roadMask1Url} alt="Road mask T1" className="max-w-full max-h-48 rounded border border-[var(--border-subtle)] object-contain" />}
+                        {roadMask2Url && <img src={roadMask2Url} alt="Road mask T2" className="max-w-full max-h-48 rounded border border-[var(--border-subtle)] object-contain" />}
                       </div>
                     )}
                   </>
                 ) : (
-                  <p className="text-xs text-stone-500">Segmentation skipped (no model or no road detected). Keypoints from full image.</p>
+                  <p className="text-xs text-[var(--text-muted)]">Segmentation skipped (no model or no road detected). Keypoints from full image.</p>
                 )}
               </div>
 
               <div>
-                <p className="text-sm font-medium text-stone-600 mb-1">2. Keypoint detection</p>
-                <p className="text-xs text-stone-500 mb-2">Detected feature points (green circles) per image.</p>
+                <p className="text-sm font-medium text-[var(--text-secondary)] mb-1">2. Keypoint detection</p>
+                <p className="text-xs text-[var(--text-muted)] mb-2">Detected feature points (green circles) per image.</p>
                 {(keypoints1Url || keypoints2Url) ? (
                   <div className="flex flex-wrap gap-4">
                     {keypoints1Url && (
                       <div>
-                        <p className="text-xs text-stone-500 mb-1">T1</p>
-                        <img src={keypoints1Url} alt="Keypoints T1" className="max-w-full max-h-64 rounded border border-stone-200 object-contain" />
+                        <p className="text-xs text-[var(--text-muted)] mb-1">T1</p>
+                        <img src={keypoints1Url} alt="Keypoints T1" className="max-w-full max-h-64 rounded border border-[var(--border-subtle)] object-contain" />
                       </div>
                     )}
                     {keypoints2Url && (
                       <div>
-                        <p className="text-xs text-stone-500 mb-1">T2</p>
-                        <img src={keypoints2Url} alt="Keypoints T2" className="max-w-full max-h-64 rounded border border-stone-200 object-contain" />
+                        <p className="text-xs text-[var(--text-muted)] mb-1">T2</p>
+                        <img src={keypoints2Url} alt="Keypoints T2" className="max-w-full max-h-64 rounded border border-[var(--border-subtle)] object-contain" />
                       </div>
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-stone-500">Keypoint images not available.</p>
+                  <p className="text-xs text-[var(--text-muted)]">Keypoint images not available.</p>
                 )}
               </div>
             </div>
 
             <div>
-              <p className="text-sm font-medium text-stone-600 mb-1">3. Keypoints &amp; matches</p>
+              <p className="text-sm font-medium text-[var(--text-secondary)] mb-1">3. Keypoints &amp; matches</p>
               <img
                 src={resultUrl}
                 alt="Match result"
-                className="max-w-full rounded border border-stone-200"
+                className="max-w-full rounded border border-[var(--border-subtle)]"
               />
               {matchesCount !== null && (
-                <p className="text-xs text-stone-500 mt-1">Inlier matches: {matchesCount}</p>
+                <p className="text-xs text-[var(--text-muted)] mt-1">Inlier matches: {matchesCount}</p>
               )}
             </div>
 
             <div>
-              <p className="text-sm font-medium text-stone-600 mb-1">
-                4. Transformation &amp; discrepancies <span className="text-xs text-stone-500 font-normal">(red = highest change)</span>
+              <p className="text-sm font-medium text-[var(--text-secondary)] mb-1">
+                4. Transformation &amp; discrepancies <span className="text-xs text-[var(--text-muted)] font-normal">(red = highest change)</span>
               </p>
               {discrepancyUrl ? (
                 <img
                   src={discrepancyUrl}
                   alt="Discrepancy overlay"
-                  className="max-w-full rounded border border-stone-200"
+                  className="max-w-full rounded border border-[var(--border-subtle)]"
                 />
               ) : (
-                <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded px-3 py-2">
+                <p className="text-sm text-amber-200 border border-amber-900/40 bg-amber-950/30 rounded px-3 py-2">
                   {matchesCount !== null && matchesCount < 10
                     ? `Not available — need at least 10 inlier matches for alignment (you have ${matchesCount}). Try images with more overlapping, distinct features (e.g. roads, structures).`
                     : "Overlay could not be computed robustly from the available matches. This usually happens when matches are nearly collinear or geometrically unstable."}

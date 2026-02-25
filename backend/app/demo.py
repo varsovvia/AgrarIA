@@ -11,6 +11,26 @@ DEMO_ASSETS = ROOT / "demo_assets"
 
 router = APIRouter()
 
+# Seed data: North 8 water_stress, South 4 pest, Central 3 nutrient_deficiency
+SEED_MSGS = [
+    ("North", "water_stress", "Crops dry, no rain for weeks. Wilting leaves."),
+    ("North", "water_stress", "Drought affecting whole field. Plants thirsty."),
+    ("North", "water_stress", "Seca en la parcela. Sin lluvia. Marchitando."),
+    ("North", "water_stress", "Irrigation not enough. Dry soil, wilting."),
+    ("North", "water_stress", "No rain. Entire field dry. Plants dying."),
+    ("North", "water_stress", "Sequía. Toda la zona seca. Necesitamos agua."),
+    ("North", "water_stress", "Water stress. Many plants wilting. Spreading fast."),
+    ("North", "water_stress", "Dry conditions. Whole field affected."),
+    ("South", "pest", "Bugs eating leaves. Holes everywhere."),
+    ("South", "pest", "Insect damage. Worms in soil. Few plants affected."),
+    ("South", "pest", "Plaga de insectos. Algunos daños."),
+    ("South", "pest", "Pest damage. Small area. Holes in leaves."),
+    ("Central", "nutrient_deficiency", "Leaves turning yellow. Pale color."),
+    ("Central", "nutrient_deficiency", "Yellow leaves. Possible chlorosis."),
+    ("Central", "nutrient_deficiency", "Amarillamiento. Zona pequeña."),
+]
+SEED_COORDS = {"North": (34.0, -118.0), "South": (33.5, -117.5), "Central": (34.2, -118.2)}
+
 
 def _demo_file(name: str) -> Path:
     p = DEMO_ASSETS / name
@@ -71,3 +91,43 @@ def get_demo_metrics():
             "doc_autofill": 1 if i % 4 == 0 else 0,
         })
     return {"by_type": by_type, "last_7_days": last_7_days}
+
+
+@router.post("/seed-incidents")
+def seed_incidents():
+    """Seed 15–25 incidents for demo. North: 8 water_stress (alert), South: 4 pest, Central: 3 nutrient_deficiency."""
+    from app.incidents import _get_connection, _insert_incident, classify_incident
+    from app.incident_advice import CANNED_TEMPLATES
+
+    conn = _get_connection()
+    try:
+        with conn:
+            conn.execute("DELETE FROM incidents")
+    finally:
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+    seeded = 0
+    for i, (region, pt, msg) in enumerate(SEED_MSGS):
+        lat, lon = SEED_COORDS.get(region, (0.0, 0.0))
+        farmer_id = f"farmer_{((i % 10) + 1):03d}"
+        problem_type, severity, status = classify_incident(msg)
+        summary, actions = CANNED_TEMPLATES.get(pt, CANNED_TEMPLATES["other"])
+        _insert_incident(
+            farmer_id=farmer_id,
+            region=region,
+            lat=lat,
+            lon=lon,
+            message=msg,
+            problem_type=problem_type,
+            severity=severity,
+            status=status,
+            summary=summary,
+            recommended_actions=actions,
+        )
+        seeded += 1
+
+
+    return {"seeded": seeded}

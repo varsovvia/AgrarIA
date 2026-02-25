@@ -14,6 +14,8 @@ from app.docs import router as docs_router
 from app.drone import router as drone_router
 from app.chat import router as chat_router
 from app.demo import router as demo_router
+from app.incidents import router as incidents_router
+from app.admin import router as admin_router
 
 app = FastAPI(title="AgrarIA API", version="0.1.0")
 
@@ -31,6 +33,8 @@ app.include_router(docs_router, prefix="/docs", tags=["docs"])
 app.include_router(drone_router, prefix="/drone", tags=["drone"])
 app.include_router(chat_router, prefix="/chat", tags=["chat"])
 app.include_router(demo_router, prefix="/demo", tags=["demo"])
+app.include_router(incidents_router, prefix="/incidents", tags=["incidents"])
+app.include_router(admin_router, prefix="/admin", tags=["admin"])
 
 
 # GET /health — no request body.

@@ -185,6 +185,68 @@ export const api = {
     }>("/demo/metrics"),
   demoTemplateUrl: () => `${API_BASE}/demo/template`,
 
+  adminSummary: () =>
+    request<{
+      total_incidents: number;
+      high_risk_count: number;
+      by_type: Record<string, number>;
+      by_region: Record<string, number>;
+      last_7_days_daily: { date: string; count: number }[];
+      alerts: { region: string; problem_type: string; count: number; window_days: number; message: string }[];
+    }>("/admin/summary"),
+
+  incidentsAdmin: (params?: {
+    region?: string;
+    problem_type?: string;
+    severity?: string;
+    status?: string;
+    last_days?: number;
+    limit?: number;
+  }) => {
+    const q = new URLSearchParams();
+    if (params?.region) q.set("region", params.region);
+    if (params?.problem_type) q.set("problem_type", params.problem_type);
+    if (params?.severity) q.set("severity", params.severity);
+    if (params?.status) q.set("status", params.status);
+    if (params?.last_days) q.set("last_days", String(params.last_days));
+    if (params?.limit) q.set("limit", String(params.limit));
+    const qs = q.toString();
+    return request<
+      Array<{
+        id: string;
+        farmer_id: string;
+        region: string;
+        lat: number | null;
+        lon: number | null;
+        message: string;
+        problem_type: string;
+        severity: string;
+        status: string;
+        summary: string;
+        recommended_actions: string;
+        created_at: string;
+      }>
+    >(`/incidents/admin${qs ? `?${qs}` : ""}`);
+  },
+
+  incidentReport: (params: {
+    farmer_id: string;
+    region: string;
+    message: string;
+    lat?: number | null;
+    lon?: number | null;
+  }) =>
+    request<{ incident: Record<string, unknown>; reply_text: string }>("/incidents/report", {
+      method: "POST",
+      body: {
+        farmer_id: params.farmer_id,
+        region: params.region,
+        message: params.message,
+        ...(params.lat != null && { lat: params.lat }),
+        ...(params.lon != null && { lon: params.lon }),
+      },
+    }),
+
   chat: (params: {
     role: string;
     user: string;

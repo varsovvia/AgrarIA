@@ -89,16 +89,16 @@ export default function BureaucracySection() {
   };
 
   return (
-    <div className="rounded-lg border border-stone-200 bg-white p-6 space-y-6 hover:shadow-md transition-shadow">
-      <h3 className="text-sm font-medium text-stone-700">Bureaucracy</h3>
+    <div className="rounded-2xl bg-[var(--bg-surface)] backdrop-blur-sm border border-[var(--border-subtle)] shadow-sm p-6 space-y-6 hover:shadow-md hover:-translate-y-0.5 transition-all duration-150">
+      <h3 className="text-sm font-medium text-[var(--text-primary)]">Bureaucracy</h3>
 
       {demoMode && (
-        <div className="rounded border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-600">
+        <div className="rounded border border-[var(--border-subtle)] bg-white/5 px-3 py-2 text-sm text-[var(--text-secondary)]">
           <p className="mb-1">Demo: use the sample template to try document autofill.</p>
           <a
             href={api.demoTemplateUrl()}
             download="template.docx"
-            className="text-blue-600 hover:underline"
+            className="text-[var(--accent-primary)] hover:text-[var(--accent-primary-hover)] transition-colors"
           >
             Download sample template
           </a>
@@ -108,7 +108,9 @@ export default function BureaucracySection() {
       {toast && (
         <div
           className={`rounded px-3 py-2 text-sm ${
-            toast.type === "success" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800"
+            toast.type === "success"
+              ? "border border-emerald-900/40 bg-emerald-950/30 text-emerald-200"
+              : "border border-red-900/40 bg-red-950/30 text-red-200"
           }`}
         >
           {toast.message}
@@ -117,9 +119,9 @@ export default function BureaucracySection() {
 
       {/* Profile form */}
       <div className="space-y-3">
-        <h4 className="text-xs font-medium text-stone-600">Farmer profile</h4>
+        <h4 className="text-xs font-medium text-[var(--text-muted)]">Farmer profile</h4>
         {profileLoading ? (
-          <p className="text-sm text-stone-500">Loading profile…</p>
+          <p className="text-sm text-[var(--text-muted)]">Loading profile…</p>
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -134,12 +136,12 @@ export default function BureaucracySection() {
                 ] as const
               ).map(([key, label]) => (
                 <div key={key}>
-                  <label className="block text-xs text-stone-500 mb-1">{label}</label>
+                  <label className="block text-xs text-[var(--text-muted)] mb-1">{label}</label>
                   <input
                     type="text"
                     value={profile[key]}
                     onChange={(e) => setProfile((p) => ({ ...p, [key]: e.target.value }))}
-                    className="w-full rounded border border-stone-300 px-2 py-1.5 text-sm"
+                    className="w-full rounded border border-[var(--border-subtle)] bg-white/5 px-2 py-1.5 text-sm text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:border-[var(--accent-primary)] focus:outline-none transition-colors"
                   />
                 </div>
               ))}
@@ -148,7 +150,7 @@ export default function BureaucracySection() {
               type="button"
               onClick={handleSaveProfile}
               disabled={profileSaving}
-              className="rounded bg-stone-700 text-white px-3 py-1.5 text-sm disabled:opacity-50"
+              className="rounded bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white px-3 py-1.5 text-sm disabled:opacity-50 transition-colors duration-200"
             >
               {profileSaving ? "Saving…" : "Save"}
             </button>
@@ -158,9 +160,9 @@ export default function BureaucracySection() {
 
       {/* Upload PDF */}
       <div className="space-y-2">
-        <h4 className="text-xs font-medium text-stone-600">Upload PDF</h4>
+        <h4 className="text-xs font-medium text-[var(--text-muted)]">Upload PDF</h4>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="rounded border border-stone-300 px-3 py-1.5 text-sm cursor-pointer hover:bg-stone-50">
+          <label className="rounded border border-[var(--border-subtle)] bg-white/5 px-3 py-1.5 text-sm text-[var(--text-secondary)] cursor-pointer hover:bg-white/10 transition-colors">
             <input
               type="file"
               accept=".pdf,application/pdf"
@@ -171,7 +173,7 @@ export default function BureaucracySection() {
             {uploading ? "Uploading…" : "Choose PDF"}
           </label>
           {uploadFilename && (
-            <span className="text-sm text-stone-600">
+            <span className="text-sm text-[var(--text-secondary)]">
               {uploadFilename} {docId && `(${docId.slice(0, 8)}…)`}
             </span>
           )}
@@ -180,13 +182,13 @@ export default function BureaucracySection() {
 
       {/* Autofill + Download */}
       <div className="space-y-2">
-        <h4 className="text-xs font-medium text-stone-600">Generate filled document</h4>
+        <h4 className="text-xs font-medium text-[var(--text-muted)]">Generate filled document</h4>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleAutofill}
             disabled={!docId || autofilling}
-            className="rounded bg-stone-700 text-white px-3 py-1.5 text-sm disabled:opacity-50"
+            className="rounded bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white px-3 py-1.5 text-sm disabled:opacity-50 transition-colors duration-200"
           >
             {autofilling ? "Generating…" : "Autofill"}
           </button>
@@ -194,7 +196,7 @@ export default function BureaucracySection() {
             <a
               href={downloadUrl}
               download
-              className="text-sm text-blue-600 hover:underline"
+              className="text-sm text-[var(--accent-primary)] hover:text-[var(--accent-primary-hover)] transition-colors"
             >
               Download
             </a>

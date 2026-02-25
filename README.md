@@ -50,7 +50,7 @@ Use **two terminals**. Run both from the repo root (e.g. `C:\Users\marti\Proyect
 ```powershell
 cd backend
 pip install -r requirements.txt
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 (Optional: create and activate a venv first: `python -m venv .venv` then `.\.venv\Scripts\Activate.ps1`.)
@@ -67,7 +67,7 @@ Open **http://localhost:5173** in the browser. Log in with **admin** / **admin12
 
 **Notes:**
 - If you land directly on the dashboard with no login form, your session is saved in this browser. Click **Logout** (top right) to see the login page again and sign in as a different user.
-- If metrics do not load on the Admin dashboard, ensure the backend is running and the frontend uses the same port. The frontend defaults to `http://localhost:8000`. If your backend runs on **8001**, create or edit `frontend/.env` with `VITE_API_URL=http://localhost:8001` and restart the frontend (`npm run dev`).
+- If metrics do not load, ensure the backend is running first. Verify with `curl http://localhost:8000/health` — it should return `{"status":"ok"}`. The frontend uses `http://localhost:8000` by default. Use `.\run.ps1` to start both backend and frontend in one go.
 
 Optional: run both with the script (two windows):
 
@@ -91,7 +91,25 @@ Optional: run both with the script (two windows):
 
 **Farmer side.** Click **Logout** (top right). Log in as **farmer** / **farmer123**. Open the Farmer Portal and send a quick chat message (e.g. “Help me fill a form”). *Narrative:* farmers can get assistance and use the same tools from their portal.
 
-**Closing.** The stack demonstrates a local-first app with document automation, drone image matching, and a chatbot for farmer support.
+**Closing.** The stack demonstrates a local-first app with document automation, drone image matching, and incident reporting with early-warning alerts.
+
+## Incident API (curl examples)
+
+```bash
+# Seed demo incidents (run first for demo; clears existing, adds 15)
+curl -X POST http://localhost:8000/demo/seed-incidents
+
+# Submit report (farmer reports an issue; returns incident + advice)
+curl -X POST http://localhost:8000/incidents/report \
+  -H "Content-Type: application/json" \
+  -d "{\"farmer_id\":\"farmer\",\"region\":\"North\",\"message\":\"Leaves turning yellow for 4 days\"}"
+
+# Admin summary (aggregated stats + alerts)
+curl http://localhost:8000/admin/summary
+
+# List incidents (optional filters: region, problem_type, severity, status, last_days, limit)
+curl "http://localhost:8000/incidents/admin?last_days=7&limit=50"
+```
 
 ## Project layout
 

@@ -1,9 +1,106 @@
 @import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Premium dark theme tokens (internal pages only) */
+:root {
+  --bg-base: #0f1419;
+  --bg-surface: #1a1f26;
+  --bg-elevated: #232a33;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-primary: #166534;
+  --accent-primary-hover: #15803d;
+  --status-critical: #991b1b;
+  --status-medium: #92400e;
+  --status-low: #475569;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
 
 body {
-  margin: 0;
   min-height: 100vh;
   font-family: system-ui, -apple-system, sans-serif;
   background-color: #fafaf9;
   color: #1c1917;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100vh;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+}
+
+.card-base {
+  background-color: var(--bg-surface);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.2);
+}
+
+.app-layout header {
+  flex: 0 0 auto;
+}
+
+.app-layout main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Leaflet map dark theme overrides */
+.leaflet-container {
+  font-family: inherit;
+  background: var(--bg-base);
+}
+.leaflet-control-zoom {
+  border: 1px solid var(--border-subtle) !important;
+  box-shadow: none !important;
+}
+.leaflet-control-zoom a {
+  background-color: var(--bg-surface) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+}
+.leaflet-control-zoom a:hover {
+  background-color: var(--bg-elevated) !important;
+}
+.leaflet-control-attribution {
+  display: none;
+}
+.leaflet-tooltip.heatmap-region-tooltip {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  padding: 8px 10px !important;
+  border-radius: 8px !important;
+}
+
+/* Chat page fills main; conversation scrolls internally */
+.app-layout main > .chat-page {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.app-layout main > .chat-page .chat-conversation {
+  flex: 1 1 auto;
+  min-height: 0;
 }

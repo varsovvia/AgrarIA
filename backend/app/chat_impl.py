@@ -71,6 +71,7 @@ def _try_ollama_reply(
     messages: List[dict],
     context_line: str,
     model: str,
+    use_custom_system: bool = False,
 ) -> Tuple[str | None, str | None]:
     """Try Ollama. Returns (reply, error_message)."""
     try:
@@ -81,7 +82,7 @@ def _try_ollama_reply(
         except ImportError:
             from langchain_community.chat_models import ChatOllama
 
-        system_content = SYSTEM_PROMPT + context_line
+        system_content = context_line if use_custom_system else (SYSTEM_PROMPT + context_line)
         lc_messages: List = [SystemMessage(content=system_content)]
         for m in messages[-20:]:
             if m.get("role") == "user":
@@ -102,6 +103,7 @@ def _try_hf_reply(
     messages: List[dict],
     context_line: str,
     model_id: str,
+    use_custom_system: bool = False,
 ) -> Tuple[str | None, str | None]:
     """Try HuggingFace. Returns (reply, error_message)."""
     try:
@@ -114,7 +116,7 @@ def _try_hf_reply(
             max_new_tokens=150,
         )
         llm = HuggingFacePipeline(pipeline=pipe)
-        prompt = _messages_to_prompt(messages, context_line)
+        prompt = (context_line + "\n\n" + "\n".join(f"User: {m.get('content','')}" for m in messages if m.get("role")=="user") + "\nAssistant:") if use_custom_system else _messages_to_prompt(messages, context_line)
         reply = llm.invoke(prompt)
         if reply and isinstance(reply, str):
             out = reply.strip().split("\n")[0].strip()[:500]
@@ -137,13 +139,13 @@ def _short_error(e: Exception) -> str:
     return msg.replace("\n", " ")
 
 
-def _try_openai_reply(messages: List[dict], context_line: str) -> Tuple[str | None, str | None]:
+def _try_openai_reply(messages: List[dict], context_line: str, use_custom_system: bool = False) -> Tuple[str | None, str | None]:
     """Try OpenAI. Returns (reply, error_message)."""
     try:
         from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
         from langchain_openai import ChatOpenAI
 
-        system_content = SYSTEM_PROMPT + context_line
+        system_content = context_line if use_custom_system else (SYSTEM_PROMPT + context_line)
         lc_messages: List = [SystemMessage(content=system_content)]
         for m in messages[-20:]:
             if m.get("role") == "user":
@@ -156,20 +158,23 @@ def _try_openai_reply(messages: List[dict], context_line: str) -> Tuple[str | No
         text = getattr(response, "content", None) or ""
         return text.strip() or "No response.", None
     except ImportError:
-        return _openai_direct_reply(messages, context_line)
+        return _openai_direct_reply(messages, context_line, use_custom_system)
     except Exception as e:
         return None, _short_error(e)
 
 
 def _openai_direct_reply(
-    messages: List[dict], context_line: str
+    messages: List[dict],
+    context_line: str,
+    use_custom_system: bool = False,
 ) -> Tuple[str | None, str | None]:
     """Fallback using OpenAI SDK. Returns (reply, error_message)."""
     try:
         from openai import OpenAI
 
         client = OpenAI()
-        api_messages = [{"role": "system", "content": SYSTEM_PROMPT + context_line}]
+        system_content = context_line if use_custom_system else (SYSTEM_PROMPT + context_line)
+        api_messages = [{"role": "system", "content": system_content}]
         for m in messages[-20:]:
             api_messages.append({"role": m["role"], "content": m.get("content", "")})
         r = client.chat.completions.create(
@@ -181,6 +186,27 @@ def _openai_direct_reply(
         return text or "No response.", None
     except Exception as e:
         return None, _short_error(e)
+
+
+def invoke_llm_for_advice(system_prompt: str, user_content: str, skip_hf: bool = True) -> str | None:
+    """Single-turn LLM call with custom system prompt. Returns reply or None if all backends fail.
+    skip_hf=True avoids slow HuggingFace model load for incident advice (use Ollama/OpenAI only)."""
+    messages = [{"role": "user", "content": user_content}]
+    ollama_model = os.environ.get("OLLAMA_MODEL", "").strip()
+    if ollama_model:
+        reply, _ = _try_ollama_reply(messages, system_prompt, ollama_model, use_custom_system=True)
+        if reply:
+            return reply
+    if not skip_hf:
+        model_id = os.environ.get("MODEL_ID", "").strip() or "gpt2"
+        reply, _ = _try_hf_reply(messages, system_prompt, model_id, use_custom_system=True)
+        if reply:
+            return reply
+    if os.environ.get("OPENAI_API_KEY", "").strip():
+        reply, _ = _try_openai_reply(messages, system_prompt, use_custom_system=True)
+        if reply:
+            return reply
+    return None
 
 
 def _messages_to_prompt(messages: List[dict], context_line: str) -> str:
